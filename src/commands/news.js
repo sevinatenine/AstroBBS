@@ -55,7 +55,7 @@ function getNews(p, seen) {
             return `${chalk.bold.green(start + i + 1)}. ${unread ? chalk.bold.yellow("* ") : ""}${title}` +
                 (item.date ? ` ${chalk.dim(`(${item.date})`)}` : "");
         })
-        .join("\n") + "\n\nEnter the number of the item you wish to view or one of the commands below.\n";
+        .join("\n") + "\n\nEnter the number of the item you wish to view or one of the commands below.";
 }
 
 function render(ctx, p, seen) {
@@ -145,6 +145,8 @@ async function newsHandler(ctx) {
             })
 
             store.dirty = true;
+
+            markNewsSeen(ctx.username);
 
             ctx.socket.write(chalk.blue("\nYour message has been sent\n"));
             

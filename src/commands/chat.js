@@ -172,7 +172,6 @@ ${listChannels()}
 Enter the number of the channel you wish to chat in or or one of the commands below.
 
 ${chalk.bold.green("Q")} ${chalk.underline("Q")}uit
-
 `;
 
 function makeDmsMenu(ctx, dms) {
@@ -190,6 +189,7 @@ ${list}
 Enter the number of the DM you wish to chat in or one of the commands below.
 
 ${chalk.bold.green("N")} ${chalk.underline("N")}ew conversation | ${chalk.bold.green("Q")} ${chalk.underline("Q")}uit
+
 `;
 }
 

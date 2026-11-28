@@ -1,0 +1,25 @@
+{
+  "houses": {
+    "simon": {
+      "owner": "simon",
+      "x": 52,
+      "y": 52,
+      "created": 1795906992979,
+      "startRoom": "1",
+      "nextRoomId": 2,
+      "rooms": {
+        "1": {
+          "name": "simon's house",
+          "description": "A bare, freshly built room. It's yours to make something of.",
+          "exits": {}
+        }
+      }
+    }
+  },
+  "players": {
+    "simon": {
+      "x": 56,
+      "y": 53
+    }
+  }
+}
