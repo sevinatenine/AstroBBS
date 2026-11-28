@@ -1,0 +1,9 @@
+{
+  "simon": {
+    "name": "simon",
+    "salt": "29508bd96eb968c4c70e67a0a3a8ac81",
+    "pass": "70a99f650f39039963c57840fb800cccdbbedf86a16e9fb808d0f96179813d2711385a6510ce8df04f0e5104edb9a7bf4eee99d92cda33063fae65b3cca8bb6f",
+    "created": 1795792336920,
+    "admin": true
+  }
+}

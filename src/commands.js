@@ -1,0 +1,52 @@
+const { artHandler } = require("./commands/art");
+const { chatHandler } = require("./commands/chat");
+const { gamesHandler } = require("./commands/games");
+const { mailHandler } = require("./commands/mail");
+const { mudHandler } = require("./commands/mud");
+const { newsHandler } = require("./commands/news");
+
+const chalk = require('chalk').default;
+
+const MENU = `
+${chalk.bold.cyan("---[ Menu ]---")}
+
+${chalk.bold.green("C")} ${chalk.underline("C")}hat           | ${chalk.bold.green("N")} ${chalk.underline("N")}ews
+${chalk.bold.green("M")} ${chalk.underline("M")}ail           | ${chalk.bold.green("R")} A${chalk.underline("r")}t
+${chalk.bold.green("O")} C${chalk.underline("o")}nnect to MUD | ${chalk.bold.green("?")} Menu
+${chalk.bold.green("G")} ${chalk.underline("G")}ames          | ${chalk.bold.green("Q")} ${chalk.underline("Q")}uit
+
+`;
+
+function menu(socket) {
+    socket.write(MENU);
+}
+
+const commands = {
+    chat:  ["chat", "c"],
+    mail:  ["mail", "m"],
+    mud:   ["connect", "mud", "o"],
+    games: ["games", "g"],
+    news:  ["news", "n"],
+    art:   ["art", "r"],
+    quit:  ["quit", "q"],
+    menu:  ["menu", "?"],
+};
+
+const aliasToCommand = new Map();
+for (const [cmd, aliases] of Object.entries(commands)) {
+    for (const a of aliases) aliasToCommand.set(a, cmd);
+}
+
+const handlers = {
+    chat:  chatHandler,
+    mail:  mailHandler,
+    mud:   mudHandler,
+    games: gamesHandler,
+    news:  newsHandler,
+    art:   artHandler,
+    async menu(ctx) { menu(ctx.socket); },
+};
+
+const GUEST_BLOCKED = new Set(['mail']);
+
+module.exports = { commands, aliasToCommand, handlers, GUEST_BLOCKED, menu };
