@@ -6,12 +6,12 @@ const { register } = require('../data');
 const { bbsShort, bbsDate } = require('../util');
 const { getUser } = require("../users");
 
-const NEWS_FILE = path.join(__dirname, '../../data', 'mail.json');
-fs.mkdirSync(path.dirname(NEWS_FILE), { recursive: true });
+const MAIL_FILE = path.join(__dirname, '../../data', 'mail.json');
+fs.mkdirSync(path.dirname(MAIL_FILE), { recursive: true });
 
 const PAGE_SIZE = 10;
 
-const store = register(NEWS_FILE, Object.create(null));
+const store = register(MAIL_FILE, Object.create(null));
 
 if (!store.data || !(store.data instanceof Array) ) {
     store.data = [];
@@ -180,4 +180,9 @@ async function mailHandler(ctx) {
     }
 }
 
-module.exports = { mailHandler };
+function unreadCount(username) {
+    const u = username.toLowerCase();
+    return store.data.filter(m => m.to === u && m.unread).length;
+}
+
+module.exports = { mailHandler, unreadCount };

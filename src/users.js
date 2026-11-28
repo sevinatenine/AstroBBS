@@ -42,10 +42,6 @@ async function verifyUser(name, password) {
     return hash.length === stored.length && crypto.timingSafeEqual(hash, stored);
 }
 
-function getUser(name) {
-    return Object.hasOwn(store.data, name) ? store.data[name] : undefined;
-}
-
 const SPECIAL_USERNAMES = {
     simon: {
         prefix: chalk.cyan("[OWNER] ")
@@ -66,21 +62,27 @@ const SPECIAL_USERNAMES = {
 };
 
 function getDisplay(username) {
-    var s = SPECIAL_USERNAMES[username];
+    const s = SPECIAL_USERNAMES[username.toLowerCase()];
+    if (!s) return username;
 
-    var u = s.color ? s.color(username) : username;
-
-    if (s.prefix) {
-        u = s.prefix + username;
-    }
-
-    if (s.postfix) {
-        u = username + s.postfix;
-    }
-
+    let u = s.color ? s.color(username) : username;
+    if (s.prefix) u = s.prefix + u;
+    if (s.postfix) u = u + s.postfix;
     return u;
 }
 
 function listUsers() { return store.data; }
 
-module.exports = { createUser, listUsers, getUser, verifyUser, getDisplay };
+function newsSeenAt(name) {
+    const u = getUser(name);
+    return u ? (u.newsSeen ?? u.created ?? 0) : Infinity;
+}
+
+function markNewsSeen(name) {
+    const u = getUser(name);
+    if (!u) return;
+    u.newsSeen = Date.now();
+    store.dirty = true;
+}
+
+module.exports = { createUser, listUsers, getUser, verifyUser, getDisplay, newsSeenAt, markNewsSeen };

@@ -4,5 +4,12 @@
     "body": "Hi!\n\nThis is a test of the news system I made!\n\n- Simon",
     "longDate": "Sat Nov 28 2026 08:18",
     "date": "28-Nov-26 08:18"
+  },
+  {
+    "title": "Test",
+    "body": "Yoo",
+    "ts": 1795902066662,
+    "longDate": "Sat Nov 28 2026 14:41",
+    "date": "28-Nov-26 14:41"
   }
 ]

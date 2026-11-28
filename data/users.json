@@ -4,6 +4,15 @@
     "salt": "29508bd96eb968c4c70e67a0a3a8ac81",
     "pass": "70a99f650f39039963c57840fb800cccdbbedf86a16e9fb808d0f96179813d2711385a6510ce8df04f0e5104edb9a7bf4eee99d92cda33063fae65b3cca8bb6f",
     "created": 1795792336920,
-    "admin": true
+    "admin": true,
+    "newsSeen": 1795902050787
+  },
+  "bob": {
+    "name": "bob",
+    "salt": "ad5a7c3c4c2c9202c8999ba9f653b61c",
+    "pass": "42d07bfa7f5e1dd34004fd3233d1583cd5ffa69a50d43175df8d5d3cddbe2bd639d735870fa061aacbbc506a490a739dabc6de46d71e2f5db69c3ca8b462b031",
+    "created": 1795901779113,
+    "admin": false,
+    "newsSeen": 1795902081607
   }
 }

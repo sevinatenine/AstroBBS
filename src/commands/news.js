@@ -4,6 +4,12 @@ const path = require('node:path');
 
 const { register } = require('../data');
 const { bbsShort, bbsDate } = require('../util');
+const { newsSeenAt, markNewsSeen } = require('../users');
+
+function unreadNewsCount(username) {
+    const seen = newsSeenAt(username);
+    return store.data.filter(i => (i.ts ?? 0) > seen).length;
+}
 
 const NEWS_FILE = path.join(__dirname, '../../data', 'news.json');
 fs.mkdirSync(path.dirname(NEWS_FILE), { recursive: true });
@@ -37,24 +43,27 @@ function pageCount() {
     return Math.max(1, Math.ceil(store.data.length / PAGE_SIZE));
 }
 
-function getNews(p) {
+function getNews(p, seen) {
     if (store.data.length === 0) return "No news yet.";
 
     const start = p * PAGE_SIZE;
     return newsList()
         .slice(start, start + PAGE_SIZE)
-        .map((item, i) =>
-            `${chalk.bold.green(start + i + 1)}. ${item.title}` +
-            (item.date ? ` ${chalk.dim(`(${item.date})`)}` : ""))
+        .map((item, i) => {
+            const unread = (item.ts ?? 0) > seen;
+            const title = unread ? chalk.bold(item.title) : item.title;
+            return `${chalk.bold.green(start + i + 1)}. ${unread ? chalk.bold.yellow("* ") : ""}${title}` +
+                (item.date ? ` ${chalk.dim(`(${item.date})`)}` : "");
+        })
         .join("\n") + "\n\nEnter the number of the item you wish to view or one of the commands below.\n";
 }
 
-function render(ctx, p) {
+function render(ctx, p, seen) {
     ctx.socket.write(
         MENU
             .replace("{p}", () => p + 1)
             .replace("{m}", () => pageCount())
-            .replace("{news}", () => getNews(p))
+            .replace("{news}", () => getNews(p, seen))
             .replace("{admin}", () => ctx.isAdmin ? `      | ${chalk.bold.green("C")} ${chalk.underline("C")}reate` : "")
     );
 }
@@ -70,8 +79,11 @@ async function showItem(ctx, item) {
 }
 
 async function newsHandler(ctx) {
+    const seen = ctx.guestUser ? Infinity : newsSeenAt(ctx.username);
+    if (!ctx.guestUser) markNewsSeen(ctx.username);
+
     let page = 0;
-    render(ctx, page);
+    render(ctx, page, seen);
 
     while (true) {
         const choice = (await ctx.prompt("News > ")).trim().toLowerCase();
@@ -127,6 +139,7 @@ async function newsHandler(ctx) {
             store.data.push({
                 title: name,
                 body,
+                ts: n,
                 longDate: bbsDate(n, 'America/Denver'),
                 date: bbsShort(n, 'America/Denver')
             })
@@ -147,4 +160,4 @@ async function newsHandler(ctx) {
     }
 }
 
-module.exports = { newsHandler };
+module.exports = { newsHandler, unreadNewsCount };

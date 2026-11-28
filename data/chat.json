@@ -1,0 +1,135 @@
+{
+  "dms": {
+    "simon:simon": {
+      "users": [
+        "simon",
+        "simon"
+      ],
+      "messages": [
+        {
+          "from": "simon",
+          "text": "hi",
+          "ts": 1795901575575
+        },
+        {
+          "from": "simon",
+          "text": "hi",
+          "ts": 1795901759852
+        }
+      ],
+      "read": {
+        "simon": 1795901761482
+      }
+    },
+    "bob:simon": {
+      "users": [
+        "bob",
+        "simon"
+      ],
+      "messages": [
+        {
+          "from": "bob",
+          "text": "Hi",
+          "ts": 1795901784860
+        },
+        {
+          "from": "bob",
+          "text": "hows a going, simon!",
+          "ts": 1795901788375
+        },
+        {
+          "from": "simon",
+          "text": "yoo",
+          "ts": 1795901792735
+        },
+        {
+          "from": "bob",
+          "text": "wsp",
+          "ts": 1795901795675
+        },
+        {
+          "from": "simon",
+          "text": "how are you?",
+          "ts": 1795901798878
+        },
+        {
+          "from": "bob",
+          "text": "pretty good",
+          "ts": 1795901802448
+        },
+        {
+          "from": "bob",
+          "text": "pretty good",
+          "ts": 1795901804338
+        },
+        {
+          "from": "bob",
+          "text": "you?",
+          "ts": 1795901808152
+        },
+        {
+          "from": "simon",
+          "text": "same",
+          "ts": 1795901809185
+        },
+        {
+          "from": "simon",
+          "text": "niciiie",
+          "ts": 1795901810650
+        },
+        {
+          "from": "bob",
+          "text": "yay",
+          "ts": 1795901812459
+        },
+        {
+          "from": "simon",
+          "text": "hi there",
+          "ts": 1795902182684
+        },
+        {
+          "from": "bob",
+          "text": "yooo",
+          "ts": 1795902205996
+        },
+        {
+          "from": "bob",
+          "text": "hows a going",
+          "ts": 1795902208810
+        },
+        {
+          "from": "simon",
+          "text": "hiiii",
+          "ts": 1795902210445
+        }
+      ],
+      "read": {
+        "simon": 1795902208810,
+        "bob": 1795902210445
+      }
+    }
+  },
+  "channels": {
+    "#general": [
+      {
+        "from": "simon",
+        "text": "hi",
+        "ts": 1795902153017
+      },
+      {
+        "from": "simon",
+        "text": "hows a going",
+        "ts": 1795902155882
+      }
+    ],
+    "#random": [],
+    "#help": [],
+    "#news": [],
+    "#games": [],
+    "#mud": [],
+    "#art": [],
+    "#tech": [],
+    "#music": [],
+    "#offtopic": []
+  }
+}

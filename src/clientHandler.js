@@ -2,6 +2,9 @@ const net = require('node:net');
 const chalk = require('chalk').default;
 const { createUser, getUser, verifyUser, getDisplay } = require('./users');
 const { aliasToCommand, handlers, GUEST_BLOCKED, menu } = require('./commands');
+const { unreadCount } = require('./commands/mail');
+const { unreadDmCount } = require('./commands/chat');
+const { unreadNewsCount } = require('./commands/news');
 
 const { queueSave, loadJson, register, flush } = require("./data");
 
@@ -24,42 +27,70 @@ function welcome(socket) {
 const MAX_BUF = 4096;
 
 function makeReader(socket) {
-    socket.setEncoding('utf8');
-    let buf = '';
-    let waiting = null;
-    let closed = false;
+    let line = '', curPrompt = '', masked = false;
+    let waiting = null, closed = false;
+    let state = 0, verb = 0, sawCR = false, serverEcho = false;
+    const queue = [];
 
-    function pump() {
-        if (!waiting) return;
-        const i = buf.search(/\r\n|\n|\r/);
-        if (i === -1) return;
-        const line = buf.slice(0, i);
-        buf = buf.slice(i).replace(/^(\r\n|\n|\r)/, '');
-        const w = waiting; waiting = null;
-        w.resolve(line);
+    let negotiated = false;
+
+    const echo = s => { if (serverEcho) socket.write(s); };
+
+    function submit() {
+        echo("\r\n");
+        const l = line; line = '';
+        if (waiting) { const w = waiting; waiting = null; w.resolve(l); }
+        else queue.push(l);
     }
 
-    socket.on('data', d => {
-        buf += d;
-        pump();
-        if (buf.length > MAX_BUF) {
-            socket.end(chalk.red('\nInput too long.\n'));
-            socket.destroy();
+    socket.on('data', chunk => {
+        for (const b of chunk) {
+            if (state === 1) { verb = b; state = (b >= 251 && b <= 254) ? 2 : b === 250 ? 3 : 0; continue; }
+            if (state === 2) { if (verb === 253 && b === 1) serverEcho = true; state = 0; continue; }
+            if (state === 3) { if (b === 240) state = 0; continue; }
+            if (b === 255) {
+                state = 1;
+                if (!negotiated) {
+                    negotiated = true;
+                    socket.write(Buffer.from([255,251,1, 255,251,3, 255,253,3]));
+                }
+                continue;
+            }
+
+            if (b === 13) { sawCR = true; submit(); continue; }
+            if (b === 10) { if (!sawCR) submit(); sawCR = false; continue; }
+            sawCR = false;
+            if (b === 0) continue;
+
+            if (b === 8 || b === 127) {
+                if (line.length) { line = line.slice(0, -1); echo("\b \b"); }
+            } else if (b >= 32 && b < 127 && line.length < MAX_BUF) {
+                line += String.fromCharCode(b);
+                echo(masked ? "*" : String.fromCharCode(b));
+            }
         }
     });
+
     socket.on('close', () => {
         closed = true;
         if (waiting) { waiting.reject(new Error('closed')); waiting = null; }
     });
 
-    return function prompt(p) {
+    function prompt(p, { mask = false } = {}) {
+        curPrompt = p; masked = mask;
         socket.write(chalk.cyan(p));
         return new Promise((resolve, reject) => {
             if (closed) return reject(new Error('closed'));
+            if (queue.length) return resolve(queue.shift());
             waiting = { resolve, reject };
-            pump();
         });
+    }
+
+    prompt.redraw = () => {
+        socket.write("\r\x1b[K" + chalk.cyan(curPrompt) + (masked ? "*".repeat(line.length) : line));
     };
+
+    return prompt;
 }
 
 const passwordReq = "8 to 128 characters long and only using printable ASCII (letters, numbers, symbols, spaces).";
@@ -114,12 +145,12 @@ async function clientHandler(socket) {
             break;
         }
         while (true) {
-            const pw = await prompt("Enter a password: ");
+            const pw = await prompt("Enter a password: ", { mask: true});
             if (!validPassword(pw)) {
                 socket.write(chalk.red("Invalid password. Passwords need to be " + passwordReq + "\n"));
                 continue;
             }
-            const pw2 = await prompt("Confirm password: ");
+            const pw2 = await prompt("Confirm password: ", { mask: true});
             if (pw !== pw2) {
                 socket.write(chalk.red("Passwords don't match.\n"));
                 continue;
@@ -141,7 +172,7 @@ async function clientHandler(socket) {
     } else if (next == "username") {
         username = usernameP;
         for (let i = 0; i < 3; i++) {
-            const pw = await prompt("Password: ");
+            const pw = await prompt("Password: ", { mask: true});
             if (await verifyUser(username, pw)) { loggedIn = true; break; }
             socket.write(chalk.red("Incorrect username or password.\n"));
         }
@@ -149,7 +180,26 @@ async function clientHandler(socket) {
         socket.write(`\nWelcome back, ${getDisplay(username)}!\n`);
     }
 
-    const ctx = { socket, prompt, username: guestUser ? 'guest' : username, isAdmin: getUser(username)?.admin ,guestUser };
+    const ctx = {
+        socket, prompt,
+        redraw: prompt.redraw,
+        username: guestUser ? 'guest' : getUser(username).name,
+        isAdmin: guestUser ? false : !!getUser(username)?.admin,
+        guestUser,
+    };
+
+    if (!guestUser) {
+        const mail = unreadCount(ctx.username);
+        const dms = unreadDmCount(ctx.username)
+        const news = unreadNewsCount(ctx.username);
+
+        if (news > 0) socket.write(chalk.yellow(`\nThere ${news === 1 ? "is 1 new news item" : `are ${news} new news items`}.`));;
+        if (mail > 0) socket.write(chalk.yellow(`\nYou have ${mail} unread message${mail === 1 ? "" : "s"}.`));
+        if (dms > 0) socket.write(chalk.yellow(`\nYou have ${dms} unread DM conversation${dms === 1 ? "" : "s"}.`));
+        
+        if (mail > 0 || dms > 0 || news > 0) socket.write("\n");
+    }
+
     menu(socket);
 
     while (true) {
