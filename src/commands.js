@@ -11,7 +11,7 @@ const MENU = `
 ${chalk.bold.cyan("---[ Menu ]---")}
 
 ${chalk.bold.green("C")} ${chalk.underline("C")}hat           | ${chalk.bold.green("N")} ${chalk.underline("N")}ews
-${chalk.bold.green("M")} ${chalk.underline("M")}ail           | ${chalk.bold.green("R")} A${chalk.underline("r")}t
+${chalk.bold.green("M")} ${chalk.underline("M")}ail           | ${chalk.bold.green("A")} ${chalk.underline("A")}rt
 ${chalk.bold.green("O")} C${chalk.underline("o")}nnect to MUD | ${chalk.bold.green("?")} Menu
 ${chalk.bold.green("G")} ${chalk.underline("G")}ames          | ${chalk.bold.green("Q")} ${chalk.underline("Q")}uit
 
@@ -27,7 +27,7 @@ const commands = {
     mud:   ["connect", "mud", "o"],
     games: ["games", "g"],
     news:  ["news", "n"],
-    art:   ["art", "r"],
+    art:   ["art", "a"],
     quit:  ["quit", "q"],
     menu:  ["menu", "?"],
 };

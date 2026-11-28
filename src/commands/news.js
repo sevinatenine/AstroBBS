@@ -5,7 +5,7 @@ const path = require('node:path');
 const { register } = require('../data');
 const { bbsShort, bbsDate } = require('../util');
 
-const NEWS_FILE = path.join(__dirname, '../data', 'news.json');
+const NEWS_FILE = path.join(__dirname, '../../data', 'news.json');
 fs.mkdirSync(path.dirname(NEWS_FILE), { recursive: true });
 
 const PAGE_SIZE = 10;
@@ -15,6 +15,10 @@ const store = register(NEWS_FILE, Object.create(null));
 if (!store.data || !(store.data instanceof Array) ) {
     store.data = [];
     store.dirty = true;
+}
+
+function newsList() {
+    return [...store.data].reverse();
 }
 
 const MENU = `
@@ -29,9 +33,6 @@ ${chalk.bold.green("Q")} ${chalk.underline("Q")}uit{admin}
 
 `;
 
-function getNews(p) {
-    return "TEMP";
-}
 function pageCount() {
     return Math.max(1, Math.ceil(store.data.length / PAGE_SIZE));
 }
@@ -40,10 +41,12 @@ function getNews(p) {
     if (store.data.length === 0) return "No news yet.";
 
     const start = p * PAGE_SIZE;
-    return store.data
+    return newsList()
         .slice(start, start + PAGE_SIZE)
-        .map((item, i) => `${chalk.bold.green(start + i + 1)}. ${item.title}`)
-        .join("\n") + "\n\nEnter the number of the item wish to view or one of the commands below.\n";
+        .map((item, i) =>
+            `${chalk.bold.green(start + i + 1)}. ${item.title}` +
+            (item.date ? ` ${chalk.dim(`(${item.date})`)}` : ""))
+        .join("\n") + "\n\nEnter the number of the item you wish to view or one of the commands below.\n";
 }
 
 function render(ctx, p) {
@@ -57,9 +60,10 @@ function render(ctx, p) {
 }
 
 async function showItem(ctx, item) {
+    const when = item.longDate || item.date;
     ctx.socket.write(
         `\n${chalk.bold.cyan(item.title)}\n` +
-        (item.date ? `${chalk.dim(item.date)}\n` : "") +
+        (when ? `${chalk.dim(when)}\n` : "") +
         `\n${item.body}\n\n`
     );
     await ctx.prompt("Press Enter to go back. ");
@@ -81,6 +85,12 @@ async function newsHandler(ctx) {
         } else if (choice === "q" || choice === "quit") {
             return;
         } else if (choice === "c" || choice === "create") {
+            if (!ctx.isAdmin) {
+                ctx.socket.write("Unknown command.\n");
+                render(ctx, page);
+                continue;
+            }
+
             var name;
             while (true) {
                 name = (await ctx.prompt("Enter news name: ")).trim();
@@ -121,10 +131,12 @@ async function newsHandler(ctx) {
                 date: bbsShort(n, 'America/Denver')
             })
 
+            store.dirty = true;
+
             ctx.socket.write(chalk.blue("\nYour message has been sent\n"));
             
         } else if (/^\d+$/.test(choice)) {
-            const item = store.data[Number(choice) - 1];
+            const item = newsList()[Number(choice) - 1];
             if (item) await showItem(ctx, item);
             else ctx.socket.write("No such item.\n");
         } else if (choice !== "") {

@@ -1,0 +1,20 @@
+[
+  {
+    "subject": "a",
+    "body": "a",
+    "to": "simon",
+    "from": "simon",
+    "longDate": "Sat Nov 28 2026 10:20",
+    "date": "28-Nov-26 10:20",
+    "unread": false
+  },
+  {
+    "subject": "Bob",
+    "body": "Bob\nbob\nbOb\nbob\nboB\nbOb\nbOB\nBob\nBoB\nBOb\nBOB\nyay",
+    "to": "simon",
+    "unread": false,
+    "from": "simon",
+    "longDate": "Sat Nov 28 2026 10:36",
+    "date": "28-Nov-26 10:36"
+  }
+]
