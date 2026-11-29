@@ -6,20 +6,47 @@
       "y": 52,
       "created": 1795906992979,
       "startRoom": "1",
-      "nextRoomId": 2,
+      "nextRoomId": 4,
       "rooms": {
         "1": {
           "name": "simon's house",
           "description": "A bare, freshly built room. It's yours to make something of.",
-          "exits": {}
+          "exits": {
+            "north": "2"
+          },
+          "x": 0,
+          "y": 0
+        },
+        "2": {
+          "name": "Hello",
+          "description": "An empty room.",
+          "x": 0,
+          "y": -1,
+          "exits": {
+            "south": "1",
+            "east": "3"
+          }
+        },
+        "3": {
+          "name": "test2",
+          "description": "An empty room.",
+          "x": 1,
+          "y": -1,
+          "exits": {
+            "west": "2"
+          }
         }
       }
     }
   },
   "players": {
     "simon": {
-      "x": 56,
-      "y": 53
+      "x": 52,
+      "y": 52,
+      "inside": {
+        "owner": "simon",
+        "room": "1"
+      }
     }
   }
 }

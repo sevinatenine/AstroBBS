@@ -7,42 +7,42 @@
   },
   "tileTypes": {
     "brick_road": {
-        "name": "Brick road",
-        "description": "A road of weathered red bricks, worn smooth by years of footsteps. Tufts of weeds push up between the stones.",
-        "symbol": "=",
-        "color": "red"
+      "name": "Brick road",
+      "description": "A road of weathered red bricks, worn smooth by years of footsteps. Tufts of weeds push up between the stones.",
+      "symbol": "=",
+      "color": "red"
     },
     "grass": {
-        "name": "Grass",
-        "description": "Soft green grass dotted with clover. A few wildflowers sway in the breeze.",
-        "symbol": "'",
-        "color": "green"
+      "name": "Grass",
+      "description": "Soft green grass dotted with clover. A few wildflowers sway in the breeze.",
+      "symbol": "'",
+      "color": "green"
     },
     "town_hall": {
-        "name": "Town Hall",
-        "description": "The town hall rises here, its stone front hung with a bronze bell and a crowded notice board. The doors stand open to anyone with business inside.",
-        "symbol": "t",
-        "color": "magenta"
+      "name": "Town Hall",
+      "description": "The town hall rises here, its stone front hung with a bronze bell and a crowded notice board. The doors stand open to anyone with business inside.",
+      "symbol": "t",
+      "color": "magenta"
     },
     "tavern": {
-        "name": "Tavern",
-        "description": "A crooked sign creaks above the heavy oak door of the tavern. Warm light, laughter and the smell of roast and spilled ale drift out into the street.",
-        "symbol": "&",
-        "color": "yellow"
-        },
+      "name": "Tavern",
+      "description": "A crooked sign creaks above the heavy oak door of the tavern. Warm light, laughter and the smell of roast and spilled ale drift out into the street.",
+      "symbol": "&",
+      "color": "yellow"
+    },
     "fountain": {
-        "name": "Fountain",
-        "description": "A round stone fountain stands at the heart of town. Water spills from a carved basin, and a few coins glint on the bottom.",
-        "symbol": "$",
-        "color": "cyan"
+      "name": "Fountain",
+      "description": "A round stone fountain stands at the heart of town. Water spills from a carved basin, and a few coins glint on the bottom.",
+      "symbol": "$",
+      "color": "cyan"
     },
     "house": {
-        "name": "House",
-        "description": "The front door of {owner}'s house, with a little path leading up from the road.",
-        "symbol": "H",
-        "color": "yellowBright"
+      "name": "House",
+      "description": "The front door of {owner}'s house, with a little path leading up from the road.",
+      "symbol": "H",
+      "color": "yellowBright"
     }
-    },
+  },
   "tiles": [
     {
       "type": "grass",
@@ -437,172 +437,206 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 34,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 35,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 36,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 37,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 38,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 39,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 40,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 41,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 42,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 43,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 44,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 45,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 46,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 47,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 48,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 49,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 50,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 51,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 52,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 53,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 54,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 55,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 56,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 57,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 58,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 59,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 60,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 61,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 62,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 63,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 64,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 65,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 66,
-      "y": 39
+      "y": 39,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -627,7 +661,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 40
+      "y": 40,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -792,7 +827,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 40
+      "y": 40,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -817,7 +853,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 41
+      "y": 41,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -982,7 +1019,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 41
+      "y": 41,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -1007,7 +1045,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 42
+      "y": 42,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -1172,7 +1211,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 42
+      "y": 42,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -1197,7 +1237,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 43
+      "y": 43,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -1362,7 +1403,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 43
+      "y": 43,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -1387,7 +1429,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 44
+      "y": 44,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -1552,7 +1595,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 44
+      "y": 44,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -1577,7 +1621,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 45
+      "y": 45,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -1742,7 +1787,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 45
+      "y": 45,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -1767,7 +1813,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 46
+      "y": 46,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -1932,7 +1979,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 46
+      "y": 46,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -1957,7 +2005,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 47
+      "y": 47,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -2122,7 +2171,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 47
+      "y": 47,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -2147,7 +2197,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 48
+      "y": 48,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -2312,7 +2363,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 48
+      "y": 48,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -2337,7 +2389,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 49
+      "y": 49,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -2502,7 +2555,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 49
+      "y": 49,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -2527,7 +2581,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 50
+      "y": 50,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -2692,7 +2747,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 50
+      "y": 50,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -2717,7 +2773,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 51
+      "y": 51,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -2882,7 +2939,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 51
+      "y": 51,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -2907,7 +2965,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 52
+      "y": 52,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -3072,7 +3131,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 52
+      "y": 52,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -3097,7 +3157,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 53
+      "y": 53,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -3262,7 +3323,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 53
+      "y": 53,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -3287,7 +3349,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 54
+      "y": 54,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -3452,7 +3515,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 54
+      "y": 54,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -3477,7 +3541,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 55
+      "y": 55,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -3642,7 +3707,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 55
+      "y": 55,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -3667,7 +3733,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 56
+      "y": 56,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -3832,7 +3899,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 56
+      "y": 56,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -3857,7 +3925,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 57
+      "y": 57,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -4022,7 +4091,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 57
+      "y": 57,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -4047,7 +4117,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 58
+      "y": 58,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -4212,7 +4283,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 58
+      "y": 58,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -4237,7 +4309,8 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 59
+      "y": 59,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -4402,7 +4475,8 @@
     {
       "type": "grass",
       "x": 66,
-      "y": 59
+      "y": 59,
+      "blocked": true
     },
     {
       "type": "grass",
@@ -4427,172 +4501,206 @@
     {
       "type": "grass",
       "x": 33,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 34,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 35,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 36,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 37,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 38,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 39,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 40,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 41,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 42,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 43,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 44,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 45,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 46,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 47,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 48,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 49,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 50,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 51,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 52,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 53,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 54,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 55,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 56,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 57,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 58,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 59,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 60,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 61,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 62,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 63,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 64,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 65,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
       "x": 66,
-      "y": 60
+      "y": 60,
+      "blocked": true
     },
     {
       "type": "grass",
