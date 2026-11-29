@@ -1,0 +1,29 @@
+{
+  "name": "astrobbs",
+  "version": "1.0.0",
+  "description": "AstroBBS is a Bulletin Board Server meant for chatting, sharing ideas and community. It is built in NodeJS and supports connection over Telnet and an HTTP server bridge. AstroBBS has a chat system with DM's and channels, mail, news, a MUD (Multi User Dungeon) and more!",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sevinatenine/AstroBBS.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/sevinatenine/AstroBBS/issues"
+  },
+  "homepage": "https://github.com/sevinatenine/AstroBBS#readme",
+  "dependencies": {
+    "chalk": "^6.0.1",
+    "express": "^5.3.0",
+    "ws": "^8.23.1"
+  }
+}
