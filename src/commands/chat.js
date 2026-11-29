@@ -5,7 +5,7 @@ const { EventEmitter } = require('node:events');
 
 const { register } = require('../data');
 const { bbsShort, bbsDate } = require('../util');
-const { getUser } = require("../users");
+const { getUser, displayName } = require("../users");
 
 const CHAT_FILE = path.join(__dirname, '../../data', 'chat.json');
 fs.mkdirSync(path.dirname(CHAT_FILE), { recursive: true });
@@ -85,7 +85,7 @@ function clean(text) {
 function fmt(msg) {
     const stamp = chalk.dim(bbsShort(msg.ts, 'America/Denver'));
     if (msg.system) return `${stamp} ${chalk.yellow("* " + msg.text)}`;
-    return `${stamp} ${chalk.green(msg.from)}: ${msg.text}`;
+    return `${stamp} ${chalk.green(displayName(msg.from))}: ${msg.text}`;
 }
 
 function sendMessage(channel, ctx, text) {
@@ -129,7 +129,7 @@ async function enterChannel(ctx, name) {
 
     bus.on(name, listener);
     present[name].add(ctx);
-    announce(name, ctx, `${ctx.username} joined`);
+    announce(name, ctx, `${ctx.display} joined`);
 
     try {
         while (true) {
@@ -141,7 +141,7 @@ async function enterChannel(ctx, name) {
                 continue;
             };
             if (text === "/who") {
-                const names = [...present[name]].map(c => c.username).join(", ");
+                const names = [...present[name]].map(c => c.display).join(", ");
                 ctx.socket.write(chalk.dim(`Here: ${names}\n`));
                 continue;
             }
@@ -150,7 +150,7 @@ async function enterChannel(ctx, name) {
     } finally {
         bus.off(name, listener);
         present[name].delete(ctx);
-        announce(name, ctx, `${ctx.username} left`);
+        announce(name, ctx, `${ctx.display} left`);
     }
 }
 
@@ -178,7 +178,7 @@ function makeDmsMenu(ctx, dms) {
     const list = dms.length === 0
         ? chalk.dim("No conversations yet.\n")
         : dms.map((d, i) =>
-            `${chalk.green(String(i + 1))}. ${d.unread ? chalk.bold.yellow("* ") + chalk.bold(d.with) : d.with}` +
+            `${chalk.green(String(i + 1))}. ${d.unread ? chalk.bold.yellow("* ") + chalk.bold(displayName(d.with)) : displayName(d.with)}` +
             (d.last ? ` ${chalk.dim(`(${bbsShort(d.last.ts, 'America/Denver')})`)}` : "")
           ).join("\n") + "\n";
 
@@ -211,7 +211,7 @@ function sendDm(key, ctx, other, text) {
 async function enterDm(ctx, dm) {
     const event = "dm:" + dm.key;
 
-    ctx.socket.write(`\n${chalk.bold.cyan(`---[ DM with ${dm.with} ]---`)}\n`);
+    ctx.socket.write(`\n${chalk.bold.cyan(`---[ DM with ${displayName(dm.with)} ]---`)}\n`);
     ctx.socket.write(chalk.dim("/leave to exit, /help for commands.\n\n"));
     for (const m of (store.data.dms[dm.key]?.messages ?? []).slice(-HISTORY_SHOWN)) {
         ctx.socket.write(fmt(m) + "\n");

@@ -6,37 +6,96 @@
       "y": 52,
       "created": 1795906992979,
       "startRoom": "1",
-      "nextRoomId": 4,
+      "nextRoomId": 7,
       "rooms": {
         "1": {
-          "name": "simon's house",
-          "description": "A bare, freshly built room. It's yours to make something of.",
+          "name": "Front Door",
+          "description": "The front door to my house!",
           "exits": {
             "north": "2"
           },
           "x": 0,
-          "y": 0
+          "y": 0,
+          "symbol": "d"
         },
         "2": {
-          "name": "Hello",
-          "description": "An empty room.",
+          "name": "Hallway",
+          "description": "My hallway",
           "x": 0,
           "y": -1,
           "exits": {
             "south": "1",
-            "east": "3"
+            "east": "3",
+            "north": "4"
           }
         },
         "3": {
-          "name": "test2",
-          "description": "An empty room.",
+          "name": "Kitchen",
+          "description": "Lots of food and stuff",
           "x": 1,
           "y": -1,
           "exits": {
-            "west": "2"
-          }
+            "west": "2",
+            "east": "5"
+          },
+          "symbol": "k"
+        },
+        "4": {
+          "name": "Bedroom",
+          "description": "My bedroom!",
+          "x": 0,
+          "y": -2,
+          "exits": {
+            "south": "2"
+          },
+          "symbol": "=",
+          "color": "red"
+        },
+        "5": {
+          "name": "Dining Room",
+          "description": "A table with food and good smells in a cozy room.",
+          "x": 2,
+          "y": -1,
+          "exits": {
+            "west": "3",
+            "south": "6"
+          },
+          "symbol": "%"
+        },
+        "6": {
+          "name": "Storage",
+          "description": "A room for storing things and food.",
+          "x": 2,
+          "y": 0,
+          "exits": {
+            "north": "5"
+          },
+          "symbol": "$",
+          "color": "blue"
         }
-      }
+      },
+      "guests": [
+        "bob"
+      ],
+      "locked": true
+    },
+    "bob": {
+      "owner": "bob",
+      "x": 50,
+      "y": 49,
+      "created": 1795969065372,
+      "startRoom": "1",
+      "nextRoomId": 2,
+      "rooms": {
+        "1": {
+          "name": "Front Door",
+          "description": "A bare, freshly built room. It's yours to make something of.",
+          "x": 0,
+          "y": 0,
+          "exits": {}
+        }
+      },
+      "guests": []
     }
   },
   "players": {
@@ -47,6 +106,11 @@
         "owner": "simon",
         "room": "1"
       }
+    },
+    "bob": {
+      "x": 52,
+      "y": 52,
+      "inside": null
     }
   }
 }

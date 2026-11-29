@@ -4,7 +4,7 @@ const path = require('node:path');
 
 const { register } = require('../data');
 const { bbsShort, bbsDate } = require('../util');
-const { getUser } = require("../users");
+const { getUser, displayName: disp } = require("../users");
 
 const MUD_FILE = path.join(__dirname, '../../data', 'mud.json');
 fs.mkdirSync(path.dirname(MUD_FILE), { recursive: true });
@@ -24,6 +24,7 @@ delete store.data.claimedHouses;
 for (const h of Object.values(store.data.houses)) {
     const start = h.rooms[h.startRoom];
     if (start && start.x === undefined) { start.x = 0; start.y = 0; store.dirty = true; }
+    if (!Array.isArray(h.guests)) { h.guests = []; store.dirty = true; }
 }
 
 const own = (obj, k) => Object.hasOwn(obj, k) ? obj[k] : undefined;
@@ -34,13 +35,17 @@ const clean = (text, max = 80) =>
         .trim()
         .slice(0, max);
 
+const ROOM_COLORS = [
+    "white", "gray", "red", "green", "yellow", "blue", "magenta", "cyan",
+    "redBright", "greenBright", "yellowBright", "blueBright", "magentaBright", "cyanBright", "whiteBright",
+];
+
 function getHouse(username) {
     return own(store.data.houses, username.toLowerCase());
 }
 
 function claimHouse(username) {
     const key = username.toLowerCase();
-    if (store.data.houses[key]) return store.data.houses[key];
 
     const existing = own(store.data.houses, key);
     if (existing) return existing;
@@ -54,6 +59,7 @@ function claimHouse(username) {
         created: Date.now(),
         startRoom: "1",
         nextRoomId: 2,
+        guests: [],
         rooms: {
             "1": {
                 name: `Front Door`,
@@ -115,7 +121,7 @@ function houseAt(x, y) {
 }
 
 function drawPlayer(ctx, player, others = othersOnline(ctx, p => !p.inside), radiusX = 8, radiusY = 3, roomDesc = true) {
-    const here = others.filter(p => p.x === player.x && p.y === player.y).map(p => p.name);
+    const here = others.filter(p => p.x === player.x && p.y === player.y).map(p => disp(p.name));
 
     const tile = tileGrid(TOWN_AREA).get(`${player.x},${player.y}`);
     const type = tile ? TOWN_AREA.tileTypes[tile.type] : undefined;
@@ -130,7 +136,7 @@ function drawPlayer(ctx, player, others = othersOnline(ctx, p => !p.inside), rad
 
     if (roomDesc) {
         if (house) {
-            text += `\n${chalk.bold("House")}\nThe front door of ${house.owner}'s house.\n\n`;
+            text += `\n${chalk.bold("House")}\nThe front door of ${disp(house.owner)}'s house\n\n`;
         } else if (type) {
             text += `\n${chalk.bold(type.name)}\n${type.description}\n\n`;
         }
@@ -227,7 +233,7 @@ function drawRoom(ctx, player) {
         const r = house.rooms[p.inside.room];
         return r && `${r.x},${r.y}`;
     }));
-    const mates = nearby.filter(p => p.inside.room === player.inside.room).map(p => p.name);
+    const mates = nearby.filter(p => p.inside.room === player.inside.room).map(p => disp(p.name));
 
     const radiusX = 6, radiusY = 2;
     const rows = [];
@@ -243,7 +249,8 @@ function drawRoom(ctx, player) {
                 continue;
             }
             const hit = roomAt(house, room.x + dx, room.y + dy);
-            row += hit ? chalk.white(hit[1].symbol ?? "#") : " ";
+            const paint = chalk[ROOM_COLORS.includes(hit?.[1].color) ? hit[1].color : "white"];
+            row += hit ? paint(hit[1].symbol ?? "#") : " ";
         }
         rows.push(row);
     }
@@ -266,13 +273,14 @@ function drawRoom(ctx, player) {
 function enterHouse(ctx, player) {
     const h = houseAt(player.x, player.y);
     if (!h) return ctx.socket.write(chalk.red("There's nothing to enter here.\n"));
-    if (h.locked && h.owner !== ctx.username.toLowerCase())
+    const me = ctx.username.toLowerCase();
+    if (h.locked && h.owner !== me && !h.guests?.includes(me))
         return ctx.socket.write(chalk.red("The door is locked.\n"));
 
-    announce(ctx, player, `${ctx.username} goes inside.`);
+    announce(ctx, player, `${ctx.display} goes inside.`);
     player.inside = { owner: h.owner, room: h.startRoom };
     store.dirty = true;
-    announce(ctx, player, `${ctx.username} comes in through the front door.`);
+    announce(ctx, player, `${ctx.display} comes in through the front door.`);
     drawRoom(ctx, player);
 }
 
@@ -281,10 +289,10 @@ function leaveHouse(ctx, player) {
     if (player.inside.room !== house.startRoom)
         return ctx.socket.write(chalk.red("You can only leave through the front door.\n"));
 
-    announce(ctx, player, `${ctx.username} leaves the house.`);
+    announce(ctx, player, `${ctx.display} leaves the house.`);
     player.inside = null;
     store.dirty = true;
-    announce(ctx, player, `${ctx.username} comes out of the house.`);
+    announce(ctx, player, `${ctx.display} comes out of the house.`);
     drawPlayer(ctx, player);
 }
 
@@ -366,10 +374,10 @@ function moveInside(ctx, player, dir) {
     const next = house.rooms[player.inside.room].exits[dir];
     if (!next) return ctx.socket.write(chalk.red("You can't go that way.\n"));
 
-    announce(ctx, player, `${ctx.username} leaves ${dir}.`);
+    announce(ctx, player, `${ctx.display} leaves ${dir}.`);
     player.inside.room = next;
     store.dirty = true;
-    announce(ctx, player, `${ctx.username} arrives from the ${OPPOSITE[dir]}.`);
+    announce(ctx, player, `${ctx.display} arrives from the ${OPPOSITE[dir]}.`);
     drawRoom(ctx, player);
 }
 
@@ -378,11 +386,11 @@ function step(ctx, player, dir) {
     const tile = tileGrid(TOWN_AREA).get(`${nx},${ny}`);
     if (!tile || tile.blocked)
         return ctx.socket.write(chalk.red("You can't go that way.\n"));
-    announce(ctx, player, `${ctx.username} leaves ${dir}.`);
+    announce(ctx, player, `${ctx.display} leaves ${dir}.`);
     player.x += DELTA[dir][0];
     player.y += DELTA[dir][1];
     store.dirty = true;
-    announce(ctx, player, `${ctx.username} arrives from the ${OPPOSITE[dir]}.`);
+    announce(ctx, player, `${ctx.display} arrives from the ${OPPOSITE[dir]}.`);
     drawPlayer(ctx, player);
 }
 
@@ -398,14 +406,28 @@ async function editRoom(ctx, player, field) {
     if (player.inside.owner !== ctx.username.toLowerCase())
         return ctx.socket.write(chalk.red("You can only edit your own house.\n"));
 
-    const max = field === "name" ? 40 : 200;
-    const label = field === "name" ? "New room name" : "New room description";
+    const max = field === "name" ? 40 : field === "symbol" ? 1 : field === "color" ? 20 : 200;
+    const label = { name: "New room name", symbol: "New symbol", color: "New color", description: "New room description" }[field];
     const roomId = player.inside.room;
-    const current = store.data.houses[player.inside.owner].rooms[roomId][field];
+    const current = store.data.houses[player.inside.owner].rooms[roomId][field]
+        ?? (field === "symbol" ? "#" : field === "color" ? "white" : "");
 
     ctx.socket.write(`Current ${field}: ${current}\n`);
-    const value = clean(await ctx.prompt(`${label} (blank to cancel): `), max);
+    if (field === "color") ctx.socket.write(`Options: ${ROOM_COLORS.map(e => chalk[e](e)).join(", ")}\n`);
+
+    let value = clean(await ctx.prompt(`${label} (blank to cancel): `), max);
     if (!value) return ctx.socket.write("Cancelled.\n");
+
+    if (field === "color") {
+        const match = ROOM_COLORS.find(c => c.toLowerCase() === value.toLowerCase());
+        if (!match) return ctx.socket.write(chalk.red("Unknown color.\n"));
+        value = match;
+    }
+
+    if (field === "symbol" && !/^[\x21-\x7e]$/.test(value))
+        return ctx.socket.write(chalk.red("Pick a single visible character (not a space).\n"));
+    if (field === "symbol" && (value === "@" || value === "o"))
+        return ctx.socket.write(chalk.red("That symbol is reserved for players.\n"));
 
     const room = store.data.houses[player.inside?.owner]?.rooms[roomId];
     if (!room || player.inside?.room !== roomId)
@@ -420,7 +442,7 @@ function say(ctx, player, text) {
     const msg = clean(text, 200);
     if (!msg) return ctx.socket.write(chalk.red("Say what?\n"));
     ctx.socket.write(`You say, "${msg}"\n`);
-    announce(ctx, player, `${ctx.username} says, "${msg}"`);
+    announce(ctx, player, `${ctx.display} says, "${msg}"`);
 }
 
 const lastShout = new Map();
@@ -433,7 +455,7 @@ function shout(ctx, text) {
     lastShout.set(me, Date.now());
     ctx.socket.write(`You shout, "${msg}"\n`);
     for (const [name, c] of online)
-        if (name !== me) c.socket.write(`\n${chalk.yellowBright(`${ctx.username} shouts`)}, "${msg}"\n`);
+        if (name !== me) c.socket.write(`\n${chalk.yellowBright(`${ctx.display} shouts`)}, "${msg}"\n`);
 }
 
 function tell(ctx, targetName, text) {
@@ -441,18 +463,59 @@ function tell(ctx, targetName, text) {
     const target = online.get(String(targetName ?? "").toLowerCase());
     if (!target || target === ctx) return ctx.socket.write(chalk.red("They aren't here.\n"));
     if (!msg) return ctx.socket.write(chalk.red("Usage: tell <name> <message>\n"));
-    ctx.socket.write(`You tell ${target.username}, "${msg}"\n`);
-    target.socket.write(`\n${chalk.cyan(`${ctx.username} tells you`)}, "${msg}"\n`);
+    ctx.socket.write(`You tell ${target.display}, "${msg}"\n`);
+    target.socket.write(`\n${chalk.cyan(`${ctx.display} tells you`)}, "${msg}"\n`);
 }
 
 function who(ctx) {
     const lines = [];
     for (const [name, c] of online) {
         const p = store.data.players[name];
-        const where = p?.inside ? `inside ${p.inside.owner}'s house` : `outside at (${p?.x}, ${p?.y})`;
-        lines.push(`${c.username} - ${where}`);
+        const where = p?.inside ? `inside ${disp(p.inside.owner)}'s house` : `outside at (${p?.x}, ${p?.y})`;
+        lines.push(`${c.display} - ${where}`);
     }
     ctx.socket.write(`\nOnline (${lines.length}):\n${lines.join("\n")}\n\n`);
+}
+
+const MAX_GUESTS = 50;
+
+function invite(ctx, targetName) {
+    const h = getHouse(ctx.username);
+    if (!h) return ctx.socket.write(chalk.red("You don't have a house.\n"));
+
+    const typed = clean(targetName, 20);
+    const name = typed.toLowerCase();
+    if (!name) return ctx.socket.write(chalk.red("Usage: invite <username>\n"));
+    if (name === h.owner) return ctx.socket.write(chalk.red("You don't need an invite to your own house.\n"));
+    if (!getUser(typed)) return ctx.socket.write(chalk.red(`There's no user named "${typed}". Check the spelling.\n`));
+    if (h.guests.includes(name)) return ctx.socket.write(chalk.red(`${disp(name)} is already on your guest list.\n`));
+    if (h.guests.length >= MAX_GUESTS) return ctx.socket.write(chalk.red("Your guest list is full.\n"));
+
+    h.guests.push(name);
+    store.dirty = true;
+    ctx.socket.write(`${disp(name)} can now enter your house, even when it's locked.\n`);
+    online.get(name)?.socket.write(`\n${chalk.green(`${ctx.display} invited you to their house.`)}\n`);
+}
+
+function uninvite(ctx, targetName) {
+    const h = getHouse(ctx.username);
+    if (!h) return ctx.socket.write(chalk.red("You don't have a house.\n"));
+
+    const name = clean(targetName, 20).toLowerCase();
+    if (!name) return ctx.socket.write(chalk.red("Usage: uninvite <username>\n"));
+    if (!h.guests.includes(name)) return ctx.socket.write(chalk.red(`${disp(name)} isn't on your guest list.\n`));
+
+    h.guests = h.guests.filter(g => g !== name);
+    store.dirty = true;
+    ctx.socket.write(`${disp(name)} is no longer on your guest list.\n`);
+}
+
+function guests(ctx) {
+    const h = getHouse(ctx.username);
+    if (!h) return ctx.socket.write(chalk.red("You don't have a house.\n"));
+    ctx.socket.write(h.guests.length
+        ? `\nGuest list (${h.guests.length}): ${h.guests.map(disp).join(", ")}\n\n`
+        : "Your guest list is empty.\n");
 }
 
 const COMMANDS = `
@@ -465,6 +528,16 @@ east (e) - Moves the player east
 west (w) - Moves the player west
 look (l) - Causes the player to look around
 enter - Causes the player to enter a house or structure
+house [name] - Shows where your house, or another player's, is
+lock / unlock - Locks or unlocks your front door
+invite <name> - Lets someone in even when your house is locked
+uninvite <name> - Removes someone from your guest list
+guests - Shows your guest list
+say <text> (') - Talk to everyone in your spot
+shout <text> - Talk to everyone online
+tell <name> <text> - Private message
+who - Lists who's online
+quit (q) - Leaves the MUD
 
 `;
 
@@ -479,9 +552,18 @@ west (w) - Moves the player west
 look (l) - Causes the player to look around
 name - Edits the current room's name
 desc (d) - Edits the current room's description
+symbol (sym) - Sets the room's map symbol
+color - Sets the room's map color
 dig <dir> <name> - Digs a room in a direction and assigns it a name
 remove <dir> - Removes a room in a direction
-
+invite <name> - Lets someone in even when your house is locked
+uninvite <name> - Removes someone from your guest list
+guests - Shows your guest list
+say <text> (') - Talk to everyone in your spot
+shout <text> - Talk to everyone online
+tell <name> <text> - Private message
+who - Lists who's online
+quit (q) - Leaves the MUD
 leave - Causes the player to leave a house
 
 `;
@@ -507,7 +589,7 @@ async function mudHandler(ctx) {
         }
 
         ctx.socket.write("It looks like this is your first time playing the MUD.\n");
-        ctx.socket.write(`You've been given a house at (${house.x}, ${house.y}). Here it is (${chalk.yellowBright("H")}):\n\n`);
+        ctx.socket.write(`You've been given a house at (${house.x}, ${house.y}). Here it is (${chalk.greenBright("H")}):\n\n`);
         ctx.socket.write(generateMap(TOWN_AREA, house.x, house.y, {
             radiusX: 10, radiusY: 4, showSelf: false,
             overrides: houseOverrides(ctx.username),
@@ -540,12 +622,12 @@ async function mudHandler(ctx) {
 
     const key = ctx.username.toLowerCase();
     online.set(key, ctx);
-    announce(ctx, p0, `${ctx.username} appears.`);
+    announce(ctx, p0, `${ctx.display} appears.`);
 
     const leaveMud = () => {
         if (online.get(key) !== ctx) return;
         const p = store.data.players[key];
-        if (p) announce(ctx, p, `${ctx.username} disappears.`);
+        if (p) announce(ctx, p, `${ctx.display} disappears.`);
         online.delete(key);
     };
     ctx.socket.once("close", leaveMud);
@@ -561,15 +643,33 @@ async function mudHandler(ctx) {
             const [word, ...rest] = raw.split(/\s+/);
             const w = word.toLowerCase();
 
+            if (command === "quit" || command === "q") {
+                ctx.socket.write("Goodbye.\n");
+                return;
+            }
+            if (w === "say" || w === "'") { say(ctx, player, rest.join(" ")); continue; }
+            if (w === "shout")            { shout(ctx, rest.join(" ")); continue; }
+            if (w === "tell")             { tell(ctx, rest[0], rest.slice(1).join(" ")); continue; }
+            if (command === "who")        { who(ctx); continue; }
+
+            if (w === "invite")           { invite(ctx, rest[0]); continue; }
+            if (w === "uninvite")         { uninvite(ctx, rest[0]); continue; }
+            if (command === "guests")     { guests(ctx); continue; }
+            if (command == "")            { continue; }
+
             if (player.inside) {
                 if (["north","south","east","west"].includes(cmd)) moveInside(ctx, player, cmd);
                 else if (cmd === "leave") leaveHouse(ctx, player);
                 else if (cmd === "look" || cmd === "l") drawRoom(ctx, player);
-                else if (cmd === "help" || cmd === "?") ctx.socket.write(INDOOR_COMMANDS);
+                else if (cmd === "help" || cmd === "?" || command === "h") ctx.socket.write(INDOOR_COMMANDS);
                 else if (command === "name") {
                     await editRoom(ctx, player, "name");
                 } else if (command === "desc" || command === "d") {
                     await editRoom(ctx, player, "description");
+                } else if (command === "symbol" || command === "sym") {
+                    await editRoom(ctx, player, "symbol");
+                } else if (command === "color" || command === "colour") {
+                    await editRoom(ctx, player, "color");
                 } else if (command.startsWith("dig ")) {
                     const [, d, ...rest] = raw.split(/\s+/);
                     const dir = DIRS[d.toLowerCase()] ?? d.toLowerCase();
@@ -578,9 +678,6 @@ async function mudHandler(ctx) {
                 } else if (command === "remove" || command.startsWith("remove ")) {
                     const d = raw.split(/\s+/)[1]?.toLowerCase();
                     remove(ctx, player, DIRS[d] ?? d);
-                } else if (command === "quit" || command === "q") {
-                    ctx.socket.write("Goodbye.\n");
-                    return;
                 }
                 else ctx.socket.write(chalk.red("Unknown command\n"));
             } else {
@@ -602,7 +699,7 @@ async function mudHandler(ctx) {
                         const parts = [];
                         if (dy) parts.push(`${Math.abs(dy)} ${dy < 0 ? "north" : "south"}`);
                         if (dx) parts.push(`${Math.abs(dx)} ${dx < 0 ? "west" : "east"}`);
-                        const whose = target ? `${h.owner}'s house` : "Your house";
+                        const whose = target ? `${disp(h.owner)}'s house` : "Your house";
                         ctx.socket.write(
                             `${whose} is at (${h.x}, ${h.y})` +
                             (parts.length ? `, ${parts.join(" and ")} of you.` : ", right where you're standing.") +
@@ -614,21 +711,6 @@ async function mudHandler(ctx) {
                     mine.locked = (command == "lock");
                     store.dirty = true;
                     ctx.socket.write(`Your house is now ${mine.locked ? "locked" : "unlocked"}.\n`);
-                } else if (command === "quit" || command === "q") {
-                    ctx.socket.write("Goodbye.\n");
-                    return;
-                } else if (w === "say" || w === "'") {
-                    say(ctx, player, rest.join(" ")); 
-                    continue;
-                } else if (w === "shout") {
-                    shout(ctx, rest.join(" "));
-                    continue;
-                } else if (w === "tell") {
-                    tell(ctx, rest[0], rest.slice(1).join(" ")); 
-                    continue;
-                } else if (command === "who") {
-                    who(ctx);
-                    continue;
                 } else {
                     ctx.socket.write(chalk.red("Unknown command\n"));
                 }

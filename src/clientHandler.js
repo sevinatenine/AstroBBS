@@ -186,6 +186,7 @@ async function clientHandler(socket) {
         username: guestUser ? 'guest' : getUser(username).name,
         isAdmin: guestUser ? false : !!getUser(username)?.admin,
         guestUser,
+        display: guestUser ? 'guest' : getDisplay(getUser(username).name),
     };
 
     if (!guestUser) {
@@ -196,7 +197,7 @@ async function clientHandler(socket) {
         if (news > 0) socket.write(chalk.yellow(`\nThere ${news === 1 ? "is 1 new news item" : `are ${news} new news items`}.`));;
         if (mail > 0) socket.write(chalk.yellow(`\nYou have ${mail} unread message${mail === 1 ? "" : "s"}.`));
         if (dms > 0) socket.write(chalk.yellow(`\nYou have ${dms} unread DM conversation${dms === 1 ? "" : "s"}.`));
-        
+
         if (mail > 0 || dms > 0 || news > 0) socket.write("\n");
     }
 

@@ -85,4 +85,9 @@ function markNewsSeen(name) {
     store.dirty = true;
 }
 
-module.exports = { createUser, listUsers, getUser, verifyUser, getDisplay, newsSeenAt, markNewsSeen };
+function displayName(name) {
+    const u = getUser(name);
+    return getDisplay(u?.name ?? name);
+}
+
+module.exports = { createUser, listUsers, getUser, verifyUser, getDisplay, newsSeenAt, markNewsSeen, displayName };

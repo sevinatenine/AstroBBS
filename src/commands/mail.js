@@ -4,7 +4,7 @@ const path = require('node:path');
 
 const { register } = require('../data');
 const { bbsShort, bbsDate } = require('../util');
-const { getUser } = require("../users");
+const { getUser, displayName } = require("../users");
 
 const MAIL_FILE = path.join(__dirname, '../../data', 'mail.json');
 fs.mkdirSync(path.dirname(MAIL_FILE), { recursive: true });
@@ -49,7 +49,7 @@ function getMail(list, p) {
         .map((item, i) => {
             const subject = item.unread ? chalk.bold(item.subject) : item.subject;
             return `${chalk.bold.green(start + i + 1)}. ${item.unread ? chalk.bold.yellow("* ") : ""}${subject}` +
-                ` ${chalk.dim(`from ${item.from}`)}` +
+                ` ${chalk.dim(`from ${displayName(item.from)}`)}` +
                 (item.date ? ` ${chalk.dim(`(${item.date})`)}` : "");
         })
         .join("\n") + "\n\nEnter the number of the message you wish to read or one of the commands below.";
@@ -69,7 +69,7 @@ async function showItem(ctx, item) {
     ctx.socket.write(
         `\n${chalk.bold.cyan(item.subject)}\n` +
         (when ? `${chalk.dim(when)}\n` : "") +
-        `From: ${chalk.green(item.from)}\n` +
+        `From: ${chalk.green(displayName(item.from))}\n` +
         `\n${item.body}\n
 ${chalk.bold.green("D")} ${chalk.underline("D")}elete | ${chalk.bold.green("U")} Mark ${chalk.underline("u")}nread
 (Press Enter to go back)
