@@ -34,9 +34,11 @@ async function createUser(name, password) {
     store.dirty = true;
 }
 
+const DUMMY_SALT = crypto.randomBytes(16);
+
 async function verifyUser(name, password) {
     const u = getUser(name);
-    if (!u) return false;
+    if (!u) { await scrypt(password, DUMMY_SALT, 64); return false; }
     const hash = await scrypt(password, Buffer.from(u.salt, 'hex'), 64);
     const stored = Buffer.from(u.pass, 'hex');
     return hash.length === stored.length && crypto.timingSafeEqual(hash, stored);

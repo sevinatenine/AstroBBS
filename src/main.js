@@ -1,6 +1,7 @@
 const net = require('node:net');
 
 const { clientHandler } = require("./clientHandler");
+const { logData, logConnectFailed, logConnectSuccess, logServerStart, logServerStop } = require('./log');
 
 const server = net.createServer((socket) => {
     clientHandler(socket).catch(err => {
@@ -21,7 +22,13 @@ server.on('error', (err) => {
     console.error('Server error:', err.message);
 });
 
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, logServerStop);
+
 const PORT = 2323;
 server.listen(PORT, '127.0.0.1', () => {
     console.log(`TCP server listening on 127.0.0.1:${PORT}`);
+    logServerStart();
+});
+server.listen(PORT, '::', () => {
+    console.log(`TCP server listening on [::]:${PORT}`);
 });

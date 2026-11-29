@@ -5,6 +5,7 @@ const path = require('node:path');
 const { register } = require('../data');
 const { bbsShort, bbsDate } = require('../util');
 const { getUser, displayName: disp } = require("../users");
+const { sendAs } = require("./chat");
 
 const MUD_FILE = path.join(__dirname, '../../data', 'mud.json');
 fs.mkdirSync(path.dirname(MUD_FILE), { recursive: true });
@@ -454,8 +455,10 @@ function shout(ctx, text) {
         return ctx.socket.write(chalk.red("You're out of breath. Wait a few seconds.\n"));
     lastShout.set(me, Date.now());
     ctx.socket.write(`You shout, "${msg}"\n`);
+    sendAs("#mud", me, msg);
     for (const [name, c] of online)
         if (name !== me) c.socket.write(`\n${chalk.yellowBright(`${ctx.display} shouts`)}, "${msg}"\n`);
+
 }
 
 function tell(ctx, targetName, text) {

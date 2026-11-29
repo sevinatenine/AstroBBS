@@ -99,7 +99,7 @@ async function newsHandler(ctx) {
         } else if (choice === "c" || choice === "create") {
             if (!ctx.isAdmin) {
                 ctx.socket.write("Unknown command.\n");
-                render(ctx, page);
+                render(ctx, page, seen);
                 continue;
             }
 
@@ -158,7 +158,7 @@ async function newsHandler(ctx) {
             ctx.socket.write("Unknown command.\n");
         }
 
-        render(ctx, page);
+        render(ctx, page, seen);
     }
 }
 

@@ -6,6 +6,7 @@ const { EventEmitter } = require('node:events');
 const { register } = require('../data');
 const { bbsShort, bbsDate } = require('../util');
 const { getUser, displayName } = require("../users");
+const { sessions } = require('../sessions');
 
 const CHAT_FILE = path.join(__dirname, '../../data', 'chat.json');
 fs.mkdirSync(path.dirname(CHAT_FILE), { recursive: true });
@@ -78,23 +79,11 @@ bus.setMaxListeners(0);
 const present = {};
 for (const c of channels) present[c] = new Set();
 
-function clean(text) {
-    return text.replace(/[\x00-\x1f\x7f]/g, "").slice(0, MAX_MSG_LEN);
-}
 
 function fmt(msg) {
     const stamp = chalk.dim(bbsShort(msg.ts, 'America/Denver'));
     if (msg.system) return `${stamp} ${chalk.yellow("* " + msg.text)}`;
     return `${stamp} ${chalk.green(displayName(msg.from))}: ${msg.text}`;
-}
-
-function sendMessage(channel, ctx, text) {
-    const msg = { from: ctx.username, text, ts: Date.now() };
-    const log = store.data.channels[channel];
-    log.push(msg);
-    if (log.length > MAX_HISTORY) log.splice(0, log.length - MAX_HISTORY);
-    store.dirty = true;
-    bus.emit(channel, msg, ctx);
 }
 
 function getDms(username) {
@@ -145,6 +134,10 @@ async function enterChannel(ctx, name) {
                 ctx.socket.write(chalk.dim(`Here: ${names}\n`));
                 continue;
             }
+            if (name == "#mud") {
+                ctx.socket.write(chalk.dim("You can't send messages here! This is just a mirror of the MUD's shouted messages!\n"));
+                continue;
+            }
             sendMessage(name, ctx, text);
         }
     } finally {
@@ -152,6 +145,35 @@ async function enterChannel(ctx, name) {
         present[name].delete(ctx);
         announce(name, ctx, `${ctx.display} left`);
     }
+}
+
+function clean(text) {
+    return text.replace(/[\x00-\x1f\x7f-\x9f]/g, "").slice(0, MAX_MSG_LEN);
+}
+
+function post(channel, from, text, sender = null) {
+    const msg = { from, text, ts: Date.now() };
+    const log = store.data.channels[channel];
+    log.push(msg);
+    if (log.length > MAX_HISTORY) log.splice(0, log.length - MAX_HISTORY);
+    store.dirty = true;
+    bus.emit(channel, msg, sender);
+}
+
+function sendMessage(channel, ctx, text) {
+    post(channel, ctx.username, text, ctx);
+}
+
+function sendAs(channel, username, text) {
+    if (!channels.includes(channel)) return false;
+
+    const msg = clean(String(text ?? "")).trim();
+    const from = getUser(String(username ?? ""))?.name
+        ?? clean(String(username ?? "")).trim().slice(0, 20);
+    if (!msg || !from) return false;
+
+    post(channel, from, msg);
+    return true;
 }
 
 function listChannels() {
@@ -169,7 +191,7 @@ ${chalk.bold.cyan("---[ Chat | Channels ]---")}
 
 ${listChannels()}
 
-Enter the number of the channel you wish to chat in or or one of the commands below.
+Enter the number of the channel you wish to chat in or one of the commands below.
 
 ${chalk.bold.green("Q")} ${chalk.underline("Q")}uit
 `;
@@ -205,11 +227,23 @@ function sendDm(key, ctx, other, text) {
     dm.messages.push(msg);
     if (dm.messages.length > MAX_HISTORY) dm.messages.splice(0, dm.messages.length - MAX_HISTORY);
     store.dirty = true;
+
+    if (other !== ctx.username.toLowerCase()) {
+        for (const c of sessions) {
+            if (c.guestUser || c.socket.destroyed) continue;
+            if (c.username.toLowerCase() !== other) continue;
+            if (c.currentDm === key) continue;
+            c.socket.write("\r\x1b[K" + chalk.yellow(`* New DM from ${ctx.display}`) + "\n");
+            c.redraw();
+        }
+    }
+
     bus.emit("dm:" + key, msg, ctx);
 }
 
 async function enterDm(ctx, dm) {
     const event = "dm:" + dm.key;
+    ctx.currentDm = dm.key;
 
     ctx.socket.write(`\n${chalk.bold.cyan(`---[ DM with ${displayName(dm.with)} ]---`)}\n`);
     ctx.socket.write(chalk.dim("/leave to exit, /help for commands.\n\n"));
@@ -237,6 +271,7 @@ async function enterDm(ctx, dm) {
             sendDm(dm.key, ctx, dm.with, text);
         }
     } finally {
+        ctx.currentDm = null;
         bus.off(event, listener);
         markRead(dm.key, ctx.username);
     }
@@ -322,4 +357,4 @@ async function chatHandler(ctx) {
     }
 }
 
-module.exports = { chatHandler, unreadDmCount };
+module.exports = { chatHandler, unreadDmCount, sendAs };

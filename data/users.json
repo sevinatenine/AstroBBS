@@ -5,7 +5,7 @@
     "pass": "70a99f650f39039963c57840fb800cccdbbedf86a16e9fb808d0f96179813d2711385a6510ce8df04f0e5104edb9a7bf4eee99d92cda33063fae65b3cca8bb6f",
     "created": 1795792336920,
     "admin": true,
-    "newsSeen": 1795902050787
+    "newsSeen": 1795994331706
   },
   "bob": {
     "name": "bob",
@@ -14,5 +14,12 @@
     "created": 1795901779113,
     "admin": false,
     "newsSeen": 1795902081607
+  },
+  "test_account": {
+    "name": "test_account",
+    "salt": "6c4be9fd331efc070635c5b97a525f02",
+    "pass": "b8f857e32c6aaff2fe44eba1ab0abdd98ebbf33468db278f2a8b7ba3598f169a7694274e16dcac3cc7f51c0895de5a88d4b832a3437d0c781a78f0385add0104",
+    "created": 1795994360354,
+    "admin": false
   }
 }
