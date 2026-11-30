@@ -1,6 +1,8 @@
 # AstroBBS
 
-AstroBBS is a Bulletin Board Server meant for chatting, sharing ideas and community. It is built in NodeJS and supports connection over Telnet and an HTTP server bridge. AstroBBS has a chat system with DM's and channels, mail, news, a MUD (Multi User Dungeon) and more!
+![AstroBBS](./assets/AstroBBS.png)
+
+AstroBBS is a Bulletin Board Server meant for chatting, sharing ideas and community. It is built in NodeJS and supports connection over Telnet and an HTTP server bridge. AstroBBS has a chat system with DM's and channels, mail, news, a MUD (Multi User Dungeon) and more! It has a built in web bridge that forwards Telnet traffic over WebSockets to a TCP server, letting you connect without installing or downloading any software.
 
 ## Trying
 
